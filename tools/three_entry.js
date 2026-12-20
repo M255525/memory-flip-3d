@@ -1,0 +1,2 @@
+export {Scene,PerspectiveCamera,WebGLRenderer,Group,Mesh,Shape,ExtrudeGeometry,ShapeGeometry,BoxGeometry,CylinderGeometry,PlaneGeometry,CircleGeometry,SphereGeometry,TorusGeometry,BufferGeometry,Float32BufferAttribute,MeshStandardMaterial,MeshBasicMaterial,Sprite,SpriteMaterial,CanvasTexture,DirectionalLight,HemisphereLight,Vector2,Vector3,Color,PCFShadowMap,SRGBColorSpace,RepeatWrapping,DoubleSide,InstancedMesh,Object3D,REVISION} from 'three';
+export {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js';

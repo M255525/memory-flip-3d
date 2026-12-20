@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>立體記憶翻牌</title>
+<meta name="description" content="給長輩玩的 3D 記憶翻牌：翻開花布卡片，水果和古早物會立體跳出來。字大、不計時、會唸名稱，一個人或整班都能玩">
+<meta name="theme-color" content="#0F5C66">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 畫風：紅花布卡背＋藍綠桌面。文字一律 18px 以上、按鈕 56px 以上 */
+:root{--deep:#0B444C;--table:#0F5C66;--ink:#12343A;--sub:#41636A;--line:#B9D0D1;--paper:#fff;--soft:#EAF4F3;--red:#B8122A;--sun:#FFD23F;--good:#1B6E3C;--mq:0px;color-scheme:light}
+html{font-size:18px;-webkit-text-size-adjust:100%}html[data-fsize="xl"]{font-size:22px}
+*{box-sizing:border-box}body{margin:0;background:var(--table);color:var(--ink);font-family:'Noto Sans TC','Microsoft JhengHei','PingFang TC',sans-serif;font-weight:500;line-height:1.5;padding-top:var(--mq)}body.has-marquee{--mq:38px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:var(--red);font-weight:700}:focus-visible{outline:4px solid var(--sun);outline-offset:2px}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.3;font-weight:900}
+/* 不可拿掉：所有 hidden 切換都靠這行 */
+[hidden]{display:none!important}
+#marqueeBar{position:fixed;top:0;left:0;right:0;height:38px;background:#082F35;z-index:60;overflow:hidden;display:none;align-items:center}#marqueeBar.show{display:flex}
+#marqueeTrack{display:inline-block;white-space:nowrap;padding-left:100%;font-size:18px;font-weight:700;color:#fff;animation:marquee-scroll 30s linear infinite}#marqueeBar:hover #marqueeTrack{animation-play-state:paused}@keyframes marquee-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+#modal{position:fixed;inset:0;background:rgba(5,30,34,.7);z-index:80;display:none;align-items:center;justify-content:center;padding:1rem}#modal.show{display:flex}#modalBox{background:#fff;width:100%;max-width:36rem;max-height:calc(100dvh - 2rem);overflow:auto;border-radius:1rem;padding:1.1rem 1.2rem}#modalBox h2{font-size:1.5rem;margin-bottom:.4rem}#modalBox ul{padding-left:1.2em;margin:.3rem 0}#modalBox li{margin:.35rem 0}
+.set-sec{border:2px solid var(--line);border-radius:.6rem;margin-bottom:.5rem}.set-sec>summary{list-style:none;cursor:pointer;display:flex;gap:.5rem;align-items:center;padding:.5rem .8rem;font-weight:700;min-height:3.1rem}.set-sec>summary::-webkit-details-marker{display:none}.set-sec>summary::after{content:'▸';transition:transform .2s}.set-sec[open]>summary::after{transform:rotate(90deg)}.set-sec .sst{flex:1}.set-body{padding:0 .8rem .8rem}.vstack{display:grid;gap:.5rem;margin-top:.6rem}
+.row{display:flex;align-items:center;justify-content:space-between;gap:.6rem;min-height:3.1rem;font-weight:700}.row+.row{border-top:1px solid var(--line)}.row .btn{min-width:6.4rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:3.1rem;border:0;border-radius:.7rem;background:var(--deep);color:#fff;font-weight:700;padding:.3rem 1.1rem;text-decoration:none}.btn.alt{background:#fff;color:var(--ink);border:2px solid var(--line)}.btn.red{background:var(--red)}.btn.big{min-height:4.2rem;font-size:1.5rem;font-weight:900;width:100%}.btn[disabled]{opacity:.5}
+.link{background:none;border:0;padding:.5rem .3rem;font-weight:700;text-decoration:underline;color:inherit}.toast{position:fixed;left:50%;top:calc(var(--mq) + 5rem);transform:translateX(-50%);background:#082F35;color:#fff;padding:.6rem 1.1rem;border-radius:.7rem;z-index:90;font-weight:700;max-width:calc(100vw - 2rem)}
+
+#app{height:calc(100dvh - var(--mq));min-height:34rem;display:grid;grid-template-columns:minmax(24rem,31rem) minmax(0,1fr)}
+#home{background:var(--soft);overflow:auto;padding:1.4rem 1.5rem 1rem;display:flex;flex-direction:column}#home h1{font-size:2.5rem;color:var(--red);line-height:1.15}#home .lead{font-size:1.1rem;margin:.3rem 0 .9rem}
+fieldset{border:0;padding:0;margin:0 0 .9rem;min-width:0}legend{font-weight:900;font-size:1.1rem;padding:0;margin-bottom:.35rem}.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}.opts.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.opts button{min-height:3.5rem;border:3px solid var(--line);border-radius:.7rem;background:#fff;font-weight:900;font-size:1.1rem;line-height:1.2;padding:.3rem .2rem}.opts button small{display:block;font-size:1rem;font-weight:500;color:var(--sub)}.opts button[aria-pressed=true]{border-color:var(--red);background:#FFF1F2;box-shadow:inset 0 0 0 1px var(--red)}.opts button[aria-pressed=true]::before{content:'✓ ';color:var(--red)}
+.foot{margin-top:auto;padding-top:.8rem;display:flex;flex-wrap:wrap;gap:0 .6rem;color:var(--sub);font-size:1rem}.foot a{color:inherit;padding:.5rem .3rem}
+.stage{position:relative;min-width:0;overflow:hidden;background:var(--table)}#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#hit{position:absolute;inset:0}#hit button{position:absolute;border:0;background:transparent;border-radius:.8rem;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}#hit button:focus-visible{outline:5px solid var(--sun);outline-offset:-2px}#hit button[disabled]{cursor:default}
+.bar{position:absolute;left:0;right:0;display:flex;gap:.5rem;align-items:center;padding:.6rem .7rem;pointer-events:none;z-index:2}.bar>*{pointer-events:auto}.bar.t{top:0;flex-wrap:wrap}.bar.b{bottom:0;justify-content:center;padding-bottom:calc(.7rem + env(safe-area-inset-bottom))}
+.chip{background:#fff;border-radius:.7rem;min-height:3.1rem;padding:.2rem .9rem;display:flex;align-items:center;font-weight:900;font-size:1.15rem;gap:.4rem}.chip b{font-size:1.5rem;color:var(--red)}.sp{flex:1}.bar i,.bar u{font-style:normal;text-decoration:none}.bar .btn{background:#fff;color:var(--ink)}.say{background:var(--sun);color:#2B1F00;border-radius:.8rem;padding:.45rem 1.2rem;font-size:1.35rem;font-weight:900;text-align:center;min-height:3.1rem;display:flex;align-items:center;gap:.8rem}.say.ok{background:#BFF0CF}.say .btn{background:var(--deep);color:#fff}
+.team{border:4px solid transparent}.team.on{border-color:var(--sun);background:#FFF7D6}
+body[data-v=play] #app{display:block}body[data-v=play] #home{display:none}body[data-v=play] .stage{height:100%}body:not([data-v=play]) .bar{display:none}
+body[data-v=play] #mkfb-host{display:none} /* 玩的時候浮動鈕會蓋到牌，結束或回首頁就出現；設定裡也有 */
+/* 平面模式（省電、沒有 3D 的裝置） */
+body.flat #cv{display:none}body.flat #hit{display:grid;gap:.6rem;padding:4.9rem .8rem 5.4rem;align-content:center;justify-content:center}body.flat #hit button{position:static;background-color:#C5162E;background-image:radial-gradient(circle at 50% 50%,#FFD23F 0 6%,#fff 7% 11%,#F47AA0 12% 26%,#fff 27% 29%,transparent 30%),radial-gradient(circle at 0 0,#FFB25B 0 20%,transparent 21%),radial-gradient(circle at 100% 100%,#FFB25B 0 20%,transparent 21%);border:5px solid #fff;min-width:0;min-height:0;display:grid;justify-items:center;align-content:center;overflow:hidden;font-weight:900;font-size:min(1.4rem,4.6vw)}body.flat #hit button.op{background:#FFFDF6;color:var(--ink);border-color:#9FC3C6}body.flat #hit button.ok{border-color:var(--sun)}body.flat #hit button.hi{outline:6px solid var(--sun)}body.flat #hit img{width:78%;height:auto;max-height:72%;object-fit:contain}
+.end h2{color:var(--red);font-size:2rem!important}.talk{display:grid;gap:.5rem;margin:.6rem 0}.talk div{display:grid;grid-template-columns:4.6rem minmax(0,1fr);gap:.7rem;align-items:center;background:var(--soft);border-radius:.7rem;padding:.4rem .7rem .4rem .4rem}.talk img{width:100%;display:block}.talk b{display:block}
+.load{position:absolute;inset:0;display:grid;place-content:center;color:#fff;font-size:1.3rem;font-weight:700;text-align:center;padding:1rem}
+@media (max-width:860px){#app{height:auto;min-height:calc(100dvh - var(--mq));display:flex;flex-direction:column}.stage{order:-1;height:30dvh;min-height:13rem}#home{overflow:visible;padding:1rem .9rem 5.5rem;flex:1}#home h1{font-size:2rem}body[data-v=play] #app{height:calc(100dvh - var(--mq));min-height:0}.bar{gap:.35rem;padding:.4rem}.bar.t i,.bar.t u{display:none}.bar .btn,.chip{min-height:3.1rem;padding:.2rem .7rem}.chip{font-size:1rem}.chip b{font-size:1.25rem}.say{font-size:1.15rem;padding:.4rem .8rem}.opts.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:380px){.bar.t{gap:.25rem}.bar.t .btn{padding:.2rem .45rem;font-size:1rem}.bar.t .chip{padding:.2rem .5rem;font-size:.95rem;gap:.2rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}#marqueeTrack{animation-duration:90s!important}}
+</style>
+</head>
+<body data-v="home">
+<div id="marqueeBar"><div id="marqueeTrack"></div></div>
+<main id="app">
+  <section id="home" aria-label="選擇玩法"></section>
+  <section class="stage" aria-label="牌桌"><canvas id="cv" aria-hidden="true"></canvas><div class="load" id="load">模型載入中…</div><div id="hit"></div><div class="bar t" id="top"></div><div class="bar b"><div class="say" id="say" role="status" aria-live="polite"></div></div></section>
+</main>
+<div id="modal" role="dialog" aria-modal="true" aria-label="對話框"><div id="modalBox"></div></div>
+<noscript>這個遊戲需要開啟 JavaScript。</noscript>
+<script src="data.js"></script>
+<script src="lib/three.bundle.js"></script>
+<script src="models.js"></script>
+<script src="scene.js"></script>
+<script src="app.js"></script>
+<script src="feedback.js" data-tool="memory-flip-3d" data-compact="m" defer></script>
+</body>
+</html>

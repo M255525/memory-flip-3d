@@ -1,0 +1,57 @@
+/* 3D 場景：桌面、卡片、模型。遊戲規則在 app.js。 */
+window.MFScene = function(canvas, opt){
+'use strict';
+var T = THREE, R = new T.WebGLRenderer({canvas:canvas, antialias:true}), sc = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, .1, 200), cards = [], M = {}, t0 = 0, busy = 2, gone = [], dpr = Math.min(window.devicePixelRatio || 1, 2);
+R.setPixelRatio(dpr); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; sc.background = new T.Color('#0F5C66');
+sc.add(new T.HemisphereLight('#FFFFFF', '#BFD4D2', 2)); var sun = new T.DirectionalLight('#FFF3DE', 2.2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0005; sun.shadow.normalBias = .03; sc.add(sun, sun.target);
+var CW = 1.6, CD = 1.95, GX = 1.84, GZ = 2.2, TH = .1, calm = opt.calm;
+
+/* 貼圖：紅花布卡背、藍綠桌面、正面文字 */
+function cv(w, h, f){ var c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); var t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; }
+function petal(x, cx, cy, r, n, c, rot, k){ x.fillStyle = c; for(var i = 0; i < n; i++){ var a = rot+i*Math.PI*2/n; x.beginPath(); x.ellipse(cx+Math.cos(a)*r*.55, cy+Math.sin(a)*r*.55, r*.5, r*(k || .36), a, 0, 7); x.fill(); } }
+function flower(x, cx, cy, r, rot, C){ petal(x, cx, cy, r*1.12, 7, '#FFFFFF', rot, .42); petal(x, cx, cy, r, 7, C[0], rot, .38); petal(x, cx, cy, r*.68, 6, C[1], rot+.4, .4); petal(x, cx, cy, r*.38, 5, '#FFFFFF', rot, .4); x.fillStyle = '#FFC93C'; x.beginPath(); x.arc(cx, cy, r*.13, 0, 7); x.fill(); }
+function leafs(x, cx, cy, r, rot){ [0, 2.2, 4.1].forEach(function(a){ x.save(); x.translate(cx, cy); x.rotate(rot+a); x.fillStyle = '#FFFFFF'; x.beginPath(); x.ellipse(r*1.25, 0, r*.52, r*.25, 0, 0, 7); x.fill(); x.fillStyle = '#1F8A5B'; x.beginPath(); x.ellipse(r*1.25, 0, r*.46, r*.19, 0, 0, 7); x.fill(); x.restore(); }); }
+var backT = cv(512, 624, function(x, w, h){ x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, w, h); x.fillStyle = '#C5162E'; x.beginPath(); if(x.roundRect) x.roundRect(22, 22, w-44, h-44, 44); else x.rect(22, 22, w-44, h-44); x.fill(); x.save(); x.clip();
+  var P = ['#F47AA0', '#E0447A'], Q = ['#FFB25B', '#F0842C'], F = [[150, 170, 96, 0, P], [392, 250, 78, 1, Q], [190, 440, 84, 2, Q], [395, 505, 100, .6, P], [330, 60, 52, 1.4, P], [40, 320, 56, .3, P], [60, 590, 60, 1, P]]; F.forEach(function(f){ leafs(x, f[0], f[1], f[2], f[3]); }); F.forEach(function(f){ flower(x, f[0], f[1], f[2], f[3], f[4]); }); x.restore(); });
+var tableT = cv(512, 512, function(x, w){ x.fillStyle = '#14707B'; x.fillRect(0, 0, w, w); x.strokeStyle = 'rgba(255,255,255,.10)'; x.lineWidth = 3; for(var i = 0; i < 4; i++) for(var j = 0; j < 4; j++){ var a = 64+i*128, b = 64+j*128; x.beginPath(); for(var k = 0; k < 8; k++){ var q = k*Math.PI/4; x.moveTo(a, b); x.quadraticCurveTo(a+Math.cos(q-.35)*40, b+Math.sin(q-.35)*40, a+Math.cos(q)*54, b+Math.sin(q)*54); x.quadraticCurveTo(a+Math.cos(q+.35)*40, b+Math.sin(q+.35)*40, a, b); } x.stroke(); } }); tableT.wrapS = tableT.wrapT = T.RepeatWrapping; tableT.repeat.set(26, 26);
+var table = new T.Mesh(new T.PlaneGeometry(90, 90), new T.MeshStandardMaterial({map:tableT, roughness:.55})); table.rotation.x = -Math.PI/2; table.receiveShadow = true; sc.add(table);
+var faceT = {}; function face(name){ return faceT[name] || (faceT[name] = cv(512, 624, function(x, w, h){ x.fillStyle = '#FFFDF6'; x.fillRect(0, 0, w, h); x.strokeStyle = '#0F5C66'; x.lineWidth = 12; x.beginPath(); if(x.roundRect) x.roundRect(20, 20, w-40, h-40, 46); else x.rect(20, 20, w-40, h-40); x.stroke(); x.fillStyle = '#12343A'; x.textAlign = 'center'; x.textBaseline = 'middle'; var s = name.length > 3 ? 112 : 136; x.font = '900 '+s+'px "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif'; x.fillText(name, w/2, h-100); })); }
+function rr(w, h, r){ var s = new T.Shape(), a = w/2, b = h/2; s.moveTo(-a+r, -b); s.lineTo(a-r, -b); s.quadraticCurveTo(a, -b, a, -b+r); s.lineTo(a, b-r); s.quadraticCurveTo(a, b, a-r, b); s.lineTo(-a+r, b); s.quadraticCurveTo(-a, b, -a, b-r); s.lineTo(-a, -b+r); s.quadraticCurveTo(-a, -b, -a+r, -b); return s; }
+var sh = rr(CW, CD, .16), body = new T.ExtrudeGeometry(sh, {depth:TH, bevelEnabled:false, curveSegments:8}), top = new T.ShapeGeometry(sh, 8), uv = top.attributes.uv; for(var i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i)/CW+.5, uv.getY(i)/CD+.5);
+body.translate(0, 0, -TH/2); var bodyM = new T.MeshStandardMaterial({color:'#FFFFFF', roughness:.6}), backM = new T.MeshStandardMaterial({map:backT, roughness:.55}), glowG = new T.ShapeGeometry(rr(CW+.26, CD+.26, .26), 8);
+
+function ready(cb, bad){ try{ var s = atob(window.MODELS_B64), a = new Uint8Array(s.length); for(var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); window.MODELS_B64 = null; new T.GLTFLoader().parse(a.buffer, '', function(g){ g.scene.children.slice().forEach(function(o){ o.traverse(function(q){ if(q.isMesh) q.castShadow = true; }); M[o.name] = o; }); cb(); }, bad); }catch(e){ bad(e); } }
+function make(it){
+  var g = new T.Group(), f = new T.Group(), b = new T.Mesh(body, bodyM), u = new T.Mesh(top, backM), d = new T.Mesh(top, new T.MeshStandardMaterial({map:face(it.n), roughness:.7})), glow = new T.Mesh(glowG, new T.MeshBasicMaterial({color:'#FFD23F', transparent:true, opacity:0}));
+  b.castShadow = b.receiveShadow = true; u.receiveShadow = d.receiveShadow = true; b.rotation.x = -Math.PI/2; u.rotation.x = -Math.PI/2; u.position.y = TH/2+.004; d.rotation.set(Math.PI/2, 0, Math.PI); d.position.y = -TH/2-.004; f.add(b, u, d); glow.rotation.x = -Math.PI/2; glow.position.y = .012; g.add(f, glow);
+  var m = new T.Group(), o = M[it.id].clone(); o.scale.setScalar(1.16); m.add(o); m.position.set(0, TH/2, .22); m.visible = false; g.add(m); sc.add(g);
+  return {g:g, f:f, m:m, o:o, glow:glow, face:d, v:0, to:0, pop:0, jump:0, gl:0, glTo:0, ph:Math.random()*6, done:false}; }
+function clear(){ cards.forEach(function(c){ sc.remove(c.g); c.face.material.dispose(); c.glow.material.dispose(); }); cards = []; }
+var cols = 3, rows = 2, pad = [0, 0];
+function corners(c, r){ var W = c*GX, D = r*GZ, p = []; [[-W/2, -D/2], [W/2, -D/2], [-W/2, D/2], [W/2, D/2]].forEach(function(q){ p.push(new T.Vector3(q[0], 0, q[1])); }); p.push(new T.Vector3(-W/2+.3, 1.0, -D/2+.7), new T.Vector3(W/2-.3, 1.0, -D/2+.7)); return p; }
+var PIT = 60*Math.PI/180;
+function fitD(c, r, a){ var P = corners(c, r), v = new T.Vector3(), H = canvas.clientHeight || 1, up = 1-2*pad[0]/H, lo = -1+2*pad[1]/H, mid = (up+lo)/2, half = (up-lo)/2; for(var d = 4; d < 120; d *= 1.02){ cam.position.set(0, d*Math.sin(PIT), d*Math.cos(PIT)); cam.lookAt(0, 0, 0); cam.aspect = a; cam.clearViewOffset(); cam.updateProjectionMatrix(); cam.updateMatrixWorld(); var lo2 = 9, hi = -9, ok = P.every(function(p){ v.copy(p).project(cam); lo2 = Math.min(lo2, v.y); hi = Math.max(hi, v.y); return Math.abs(v.x) < .98; }); if(ok && hi-lo2 < half*2*.98) return {d:d, off:(hi+lo2)/2-mid}; } return {d:120, off:0}; }
+function layout(){ var n = cards.length, a = (canvas.clientWidth || 1)/(canvas.clientHeight || 1), best = null; if(!n) return; for(var c = 1; c <= n; c++){ if(n%c) continue; var f = fitD(c, n/c, a); if(!best || f.d < best.f.d-.01) best = {c:c, f:f}; } cols = best.c; rows = n/cols; var d = best.f.d, w = canvas.clientWidth, h = canvas.clientHeight;
+  cam.position.set(0, d*Math.sin(PIT), d*Math.cos(PIT)); cam.lookAt(0, 0, 0); cam.aspect = a; cam.setViewOffset(w, h, 0, -best.f.off*h/2, w, h); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+  cards.forEach(function(q, i){ q.x = (i%cols-(cols-1)/2)*GX; q.z = (Math.floor(i/cols)-(rows-1)/2)*GZ; q.g.position.set(q.x, TH/2+.02, q.z); });
+  var s = Math.max(cols*GX, rows*GZ)*.75+2; sun.position.set(-s*.7, s*2, s*.55); var k = sun.shadow.camera; k.left = k.bottom = -s; k.right = k.top = s; k.near = .1; k.far = s*5; k.updateProjectionMatrix(); busy = 3; if(opt.onLayout) opt.onLayout(); }
+function size(){ var w = canvas.clientWidth, h = canvas.clientHeight; if(!w || !h) return; R.setSize(w, h, false); layout(); }
+function rect(i){ var c = cards[i], v = new T.Vector3(), w = canvas.clientWidth, h = canvas.clientHeight, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function(k){ v.set(c.x+k[0]*CW/2, TH, c.z+k[1]*CD/2).project(cam); var x = (v.x+1)/2*w, y = (1-v.y)/2*h; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }); return [x0, y0, x1-x0, y1-y0]; }
+
+/* 慶祝紙花 */
+var conf = null; function party(){ if(calm) return; if(!conf){ conf = new T.Group(); for(var i = 0; i < 70; i++){ var p = new T.Mesh(new T.PlaneGeometry(.16, .22), new T.MeshBasicMaterial({color:['#FFD23F', '#F47AA0', '#FFFFFF', '#7BD6C4', '#FF8A3D'][i%5], side:T.DoubleSide})); conf.add(p); } sc.add(conf); } var W = cols*GX, D = rows*GZ; conf.children.forEach(function(p){ p.userData = {x:(Math.random()-.5)*W, z:(Math.random()-.5)*D, y:4+Math.random()*5, s:1+Math.random(), r:Math.random()*6}; }); conf.visible = true; conf.userData.t = 0; }
+function ease(x){ return x < .5 ? 4*x*x*x : 1-Math.pow(-2*x+2, 3)/2; }
+function back(x){ var c = 1.9; return x <= 0 ? 0 : 1+(c+1)*Math.pow(x-1, 3)+c*Math.pow(x-1, 2); }
+function tick(ms){ requestAnimationFrame(tick); var dt = Math.min(.05, (ms-t0)/1000 || 0), act = false, s = ms/1000; t0 = ms; if(!canvas.clientWidth || document.hidden) return;
+  cards.forEach(function(c){
+    if(c.v !== c.to){ act = true; var st = calm ? 1 : dt/.55; c.v = c.to > c.v ? Math.min(c.to, c.v+st) : Math.max(c.to, c.v-st); }
+    var open = c.v > .8, pt = open && c.to === 1 ? 1 : 0; if(c.pop !== pt){ act = true; var q = calm ? 1 : dt/(pt ? .45 : .18); c.pop = pt > c.pop ? Math.min(1, c.pop+q) : Math.max(0, c.pop-q); }
+    if(c.gl !== c.glTo){ act = true; c.gl = calm ? c.glTo : c.gl+(c.glTo-c.gl)*Math.min(1, dt*8); if(Math.abs(c.gl-c.glTo) < .02) c.gl = c.glTo; c.glow.material.opacity = c.gl; }
+    if(c.jump > 0){ act = true; c.jump = Math.max(0, c.jump-dt/.9); }
+    var e = ease(c.v); c.f.rotation.z = Math.PI*e; c.f.position.y = calm ? 0 : Math.sin(Math.PI*e)*.95; c.m.visible = c.pop > 0;
+    if(c.pop > 0){ c.m.scale.setScalar(Math.max(.001, calm ? c.pop : back(c.pop))); c.m.position.y = TH/2+.1+(c.jump ? Math.abs(Math.sin(c.jump*Math.PI*2))*.5 : 0); c.o.rotation.set(-.72, calm ? -.3 : Math.sin(s*.9+c.ph)*.5-.1, 0); if(!calm) act = true; } });
+  if(conf && conf.visible){ act = true; conf.userData.t += dt; conf.children.forEach(function(p){ var u = p.userData; u.y -= dt*u.s*1.6; p.position.set(u.x+Math.sin(s*2+u.r)*.3, u.y, u.z); p.rotation.set(s*3+u.r, s*2+u.r, 0); }); if(conf.userData.t > 6) conf.visible = false; }
+  if(act) busy = 2; if(busy > 0){ busy--; R.render(sc, cam); } }
+requestAnimationFrame(tick); if(window.ResizeObserver) new ResizeObserver(size).observe(canvas); window.addEventListener('resize', size);
+return { ready:ready, deal:function(list){ clear(); if(conf) conf.visible = false; cards = list.map(make); size(); }, pads:function(a, b){ if(pad[0] === a && pad[1] === b) return; pad = [a, b]; layout(); }, rect:rect, open:function(i, on){ cards[i].to = on ? 1 : 0; busy = 2; }, glow:function(i, col){ var c = cards[i]; if(col) c.glow.material.color.set(col); c.glTo = col ? 1 : 0; busy = 2; }, hop:function(i){ if(!calm) cards[i].jump = 1; busy = 2; }, party:party, calm:function(v){ calm = v; busy = 2; }, redraw:function(){ busy = 3; }, retext:function(){ Object.keys(faceT).forEach(function(k){ faceT[k].dispose(); }); faceT = {}; }, get n(){ return cards.length; } };
+};

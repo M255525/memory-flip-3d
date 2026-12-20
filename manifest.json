@@ -1,0 +1,16 @@
+{
+  "name": "立體記憶翻牌",
+  "short_name": "記憶翻牌",
+  "description": "給長輩玩的 3D 記憶翻牌，字大、不計時、會唸名稱",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0F5C66",
+  "theme_color": "#0F5C66",
+  "lang": "zh-TW",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
