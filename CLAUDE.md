@@ -11,6 +11,12 @@
 - 點牌用蓋在 3D 上的真按鈕（`#hit`），所以鍵盤與螢幕報讀器都能用；平面模式用同一組按鈕加縮圖。
 - `lib/three.bundle.js`：`npx esbuild tools/three_entry.js --bundle --minify --format=iife --global-name=THREE --outfile=lib/three.bundle.js`。
 
+## RWD（三種版面，斷點都在 `index.html` 的 @media）
+- 預設：左選單、右牌桌。直放且寬 ≤900（或寬 ≤560）：上下排，「開始玩」黏在底部，旁邊放意見回饋（浮動鈕隱藏，避免蓋住選項）。
+- 橫放且高 ≤500（手機）：玩的時候按鈕與訊息移到右側欄（`rail()`），牌桌用滿高度。
+- 排牌欄數由 `layout()`（立體）與 `place()`（平面）自動算；排不滿的排法要讓牌大 12% 以上才採用。
+- 改版面後跑 `python3 tools/rwd_check.py [截圖資料夾]`。
+
 ## 設計原則
 - 不計時、不扣分，翻錯文案不可有失敗感。提示與再看一遍不限次數。
 - 不可宣稱能檢測、預防或治療失智症。
