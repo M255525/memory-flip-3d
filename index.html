@@ -29,6 +29,7 @@ button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{
 .link{background:none;border:0;padding:.5rem .3rem;font-weight:700;text-decoration:underline;color:inherit}.toast{position:fixed;left:50%;top:calc(var(--mq) + 5rem);transform:translateX(-50%);background:#082F35;color:#fff;padding:.6rem 1.1rem;border-radius:.7rem;z-index:90;font-weight:700;max-width:calc(100vw - 2rem)}
 
 #app{height:calc(100dvh - var(--mq));min-height:34rem;display:grid;grid-template-columns:minmax(24rem,31rem) minmax(0,1fr)}
+body[data-v=play] #app{min-height:0}
 #home{background:var(--soft);overflow:auto;padding:1.4rem 1.5rem 1rem;display:flex;flex-direction:column}#home h1{font-size:2.5rem;color:var(--red);line-height:1.15}#home .lead{font-size:1.1rem;margin:.3rem 0 .9rem}
 fieldset{border:0;padding:0;margin:0 0 .9rem;min-width:0}legend{font-weight:900;font-size:1.1rem;padding:0;margin-bottom:.35rem}.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}.opts.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .opts button{min-height:3.5rem;border:3px solid var(--line);border-radius:.7rem;background:#fff;font-weight:900;font-size:1.1rem;line-height:1.2;padding:.3rem .2rem}.opts button small{display:block;font-size:1rem;font-weight:500;color:var(--sub)}.opts button[aria-pressed=true]{border-color:var(--red);background:#FFF1F2;box-shadow:inset 0 0 0 1px var(--red)}.opts button[aria-pressed=true]::before{content:'✓ ';color:var(--red)}
